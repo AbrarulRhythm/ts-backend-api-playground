@@ -23,13 +23,10 @@ const getAllUsersFromDB = async () => {
     return result;
 };
 
+// ----- Get single user -----
 const getSingleUserFromDB = async (id: string) => {
-    const result = await pool.query(
-        `
-            SELECT * FROM users WHERE id = $1;
-        `,
-        [id],
-    );
+    const userId = Number(id);
+    const result = await userRepository.getSingleUser(userId);
 
     return result;
 };

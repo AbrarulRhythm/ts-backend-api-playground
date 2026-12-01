@@ -18,6 +18,7 @@ const createUser = async (req: Request, res: Response, next: NextFunction) => {
     }
 };
 
+// Get all user
 const getAllUser = async (req: Request, res: Response) => {
     try {
         const result = await usersService.getAllUsersFromDB();
@@ -38,12 +39,13 @@ const getAllUser = async (req: Request, res: Response) => {
     }
 };
 
+// Get single user
 const getSingleUser = async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
         const result = await usersService.getSingleUserFromDB(id as string);
 
-        if (result.rowCount === 0) {
+        if (!result) {
             sendResponse(res, {
                 statusCode: 404,
                 success: false,
@@ -55,7 +57,7 @@ const getSingleUser = async (req: Request, res: Response) => {
             statusCode: 200,
             success: true,
             message: 'User retrived successfully!!',
-            data: result.rows[0],
+            data: result,
         });
     } catch (error: any) {
         sendResponse(res, {

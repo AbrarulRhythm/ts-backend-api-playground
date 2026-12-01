@@ -37,8 +37,22 @@ const getAllUser = async () => {
     return result.rows;
 };
 
+// ----- * Get single user * -----
+const getSingleUser = async (userId: number) => {
+    const result = await pool.query(
+        `
+            SELECT name, email, role, status, created_at, updated_at
+            FROM users WHERE id = $1;
+        `,
+        [userId],
+    );
+
+    return result.rows[0] ?? null;
+};
+
 export const userRepository = {
     createUser,
     findUserByEmail,
     getAllUser,
+    getSingleUser,
 };
