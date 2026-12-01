@@ -16,10 +16,9 @@ const createUserIntoDB = async (payload: IUser) => {
     return await userRepository.createUser({ ...payload, password: hashPassword });
 };
 
+// ----- Get all users -----
 const getAllUsersFromDB = async () => {
-    const result = await pool.query(`
-        SELECT * FROM users;
-    `);
+    const result = await userRepository.getAllUser();
 
     return result;
 };

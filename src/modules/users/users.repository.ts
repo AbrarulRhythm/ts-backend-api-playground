@@ -27,7 +27,17 @@ const createUser = async (data: IUser) => {
     return result.rows[0];
 };
 
+// ----- * Get all users * -----
+const getAllUser = async () => {
+    const result = await pool.query(`
+        SELECT * FROM users;
+    `);
+
+    return result.rows;
+};
+
 export const userRepository = {
     createUser,
     findUserByEmail,
+    getAllUser,
 };
