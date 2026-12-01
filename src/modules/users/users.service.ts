@@ -4,17 +4,16 @@ import bcrypt from 'bcryptjs';
 import { userRepository } from './users.repository';
 import AppError from '../../utils/AppError';
 
+// ----- Create user -----
 const createUserIntoDB = async (payload: IUser) => {
-    const { name, email, password, role, status } = payload;
-
-    const existingUser = await userRepository.findUserByEmail(email);
+    const existingUser = await userRepository.findUserByEmail(payload.email);
     if (existingUser) {
-        throw new AppError(409, 'Email already registered!!!!!!!!!!!');
+        throw new AppError(409, 'Email already registered');
     }
 
-    const hashPassword = await bcrypt.hash(password, 10);
+    const hashPassword = await bcrypt.hash(payload.password, 10);
 
-    return await userRepository.createUser(name, email, hashPassword, role, status);
+    return await userRepository.createUser({ ...payload, password: hashPassword });
 };
 
 const getAllUsersFromDB = async () => {

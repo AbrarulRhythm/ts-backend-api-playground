@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import sendResponse from '../../utils/sendResponse';
 import { usersService } from './users.service';
 
+// User Create
 const createUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const result = await usersService.createUserIntoDB(req.body);
