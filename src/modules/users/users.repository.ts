@@ -30,7 +30,8 @@ const createUser = async (data: IUser) => {
 // ----- * Get all users * -----
 const getAllUser = async () => {
     const result = await pool.query(`
-        SELECT * FROM users;
+        SELECT id, name, email, role, status, created_at, updated_at
+        FROM users;
     `);
 
     return result.rows;

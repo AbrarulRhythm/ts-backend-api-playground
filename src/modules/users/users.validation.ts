@@ -6,8 +6,8 @@ export const createUserValidationSchema = z.object({
         email: z.string().trim().toLowerCase().email('Invalid email'),
         password: z.string().min(6, 'Password must be at least 6 characters'),
         role: z
-            .enum(['attendee', 'organizer'], {
-                message: 'Role must be either attendee or organizer',
+            .enum(['admin', 'customer'], {
+                message: 'Role must be either admin or customer',
             })
             .optional(),
     }),
