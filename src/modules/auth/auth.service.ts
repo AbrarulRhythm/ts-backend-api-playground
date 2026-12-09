@@ -1,49 +1,47 @@
 import bcrypt from 'bcryptjs';
 import { pool } from '../../db';
 import type { IAuth } from './auth.interface';
-import jwt from 'jsonwebtoken';
+import jwt, { type SignOptions } from 'jsonwebtoken';
 import config from '../../config';
+import { userRepository } from '../users/users.repository';
+import AppError from '../../utils/AppError';
+import type { StringValue } from 'ms';
 
 const loginUserIntoDB = async (payload: IAuth) => {
     const { email, password } = payload;
 
-    // Check if the user exist
-    const user = await pool.query(
-        `
-            SELECT * FROM users WHERE email = $1
-        `,
-        [email],
-    );
-
-    if (user.rowCount === 0) {
-        throw new Error('Invalid credentials!!');
+    // Check user exist
+    const user = await userRepository.findUserByEmail(email);
+    if (!user) {
+        throw new AppError(401, 'Invalid email or password');
     }
 
-    // Check if the password match
-    const matchPassword = await bcrypt.compare(password, user.rows[0].password);
+    // Match password
+    const matchPassword = await bcrypt.compare(password, user.password);
 
     if (!matchPassword) {
-        throw new Error('Invalid credentials!!');
+        throw new AppError(401, 'Invalid email or password');
     }
 
-    // Check the user status
-    if (!user.rows[0].status) {
-        throw new Error('Access denied!!');
+    // Check status
+    if (!user.status) {
+        throw new AppError(403, 'Access denied');
     }
 
     // If pass all then generate JWT token
     const jwtPayload = {
-        id: user.rows[0].id,
-        name: user.rows[0].name,
-        email: user.rows[0].email,
-        role: user.rows[0].role,
-        status: user.rows[0].status,
+        id: user.id,
+        role: user.role,
     };
 
-    const accessToken = jwt.sign(jwtPayload, config.jwt_secret, { expiresIn: '1d' });
+    const signOptions: SignOptions = {
+        expiresIn: config.jwt_expires_in as StringValue,
+    };
 
-    delete user.rows[0].password;
-    return { accessToken, user: user.rows[0] };
+    const accessToken = jwt.sign(jwtPayload, config.jwt_secret, signOptions);
+
+    const { id, name, email: userEmail, role, status } = user;
+    return { token: accessToken, user: { id, name, email: userEmail, role, status } };
 };
 
 export const authService = {
