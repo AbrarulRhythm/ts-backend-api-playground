@@ -3,6 +3,7 @@ import type { IUpdateUserPayload, IUser } from './users.interface';
 import bcrypt from 'bcryptjs';
 import { userRepository } from './users.repository';
 import AppError from '../../utils/AppError';
+import type { IUpdateUser } from './users.validation';
 
 // ----- Create user -----
 const createUserIntoDB = async (payload: IUser) => {
@@ -31,28 +32,19 @@ const getSingleUserFromDB = async (id: string) => {
     return result;
 };
 
-const updateUserFromDB = async (payload: IUpdateUserPayload, id: string) => {
-    const { name, email, password, role, status } = payload;
+// ----- Update user -----
+const updateUserFromDB = async (payload: IUpdateUser, id: string) => {
+    const userId = Number(id);
 
-    const result = await pool.query(
-        `
-            UPDATE users SET
+    // Check existing user
+    const existUser = await userRepository.findUserById(userId);
+    if (!existUser) {
+        throw new AppError(404, 'User not found');
+    }
 
-            name = COALESCE($1, name),
-            email = COALESCE($2, email),
-            password = COALESCE($3, password),
-            role = COALESCE($4, role),
-            status = COALESCE($5, status),
+    // Check ownership
 
-            updated_at = NOW()
-
-            WHERE id = $6 RETURNING *
-        `,
-        [name ?? null, email ?? null, password ?? null, role ?? null, status ?? null, id],
-    );
-
-    delete result.rows[0].password;
-    return result;
+    return await userRepository.updateUser(payload, userId);
 };
 
 const userDeleteFromDB = async (id: string) => {

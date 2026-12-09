@@ -69,32 +69,20 @@ const getSingleUser = async (req: Request, res: Response) => {
     }
 };
 
-const updateUser = async (req: Request, res: Response) => {
+// Update user
+const updateUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { id } = req.params;
         const result = await usersService.updateUserFromDB(req.body, id as string);
 
-        if (result.rowCount === 0) {
-            sendResponse(res, {
-                statusCode: 404,
-                success: false,
-                message: 'User not found!!',
-            });
-        }
-
         sendResponse(res, {
             statusCode: 200,
             success: true,
-            message: 'User updated successfully!!',
-            data: result.rows[0],
+            message: 'User updated successfully',
+            data: result,
         });
     } catch (error: any) {
-        sendResponse(res, {
-            statusCode: 500,
-            success: false,
-            message: error?.message,
-            error: error,
-        });
+        next(error);
     }
 };
 

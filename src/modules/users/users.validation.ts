@@ -12,3 +12,19 @@ export const createUserValidationSchema = z.object({
             .optional(),
     }),
 });
+
+export const updateUserSchama = z.object({
+    body: z
+        .object({
+            name: z.string().trim().min(1).optional(),
+            // email: z.string().trim().toLowerCase().email().optional(),
+            email: z.string().email().optional(),
+            role: z.string().optional(),
+            status: z.boolean().optional(),
+        })
+        .refine((data) => Object.keys(data).length > 0, {
+            message: 'At least one field is required to update',
+        }),
+});
+
+export type IUpdateUser = z.infer<typeof updateUserSchama>;

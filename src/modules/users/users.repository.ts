@@ -1,12 +1,26 @@
 import { pool } from '../../db';
 import type { IUser } from './users.interface';
+import type { IUpdateUser } from './users.validation';
 
+// ----- * Find user by email -----
 const findUserByEmail = async (email: string) => {
     const result = await pool.query(
         `
             SELECT * FROM users WHERE email = $1
         `,
         [email],
+    );
+
+    return result.rows[0] ?? null;
+};
+
+// ----- * Find user by id * -----
+const findUserById = async (userId: number) => {
+    const result = await pool.query(
+        `
+            SELECT name, email, role, status FROM users WHERE id = $1;
+        `,
+        [userId],
     );
 
     return result.rows[0] ?? null;
@@ -50,9 +64,33 @@ const getSingleUser = async (userId: number) => {
     return result.rows[0] ?? null;
 };
 
+// ----- * Update User * -----
+const updateUser = async (data: IUpdateUser, userId: number) => {
+    const fields = Object.keys(data);
+
+    const setClause = fields.map((field, index) => `${field} = $${index + 1}`);
+    setClause.push(`updated_at = NOW()`);
+
+    const values = Object.values(data);
+
+    const result = await pool.query(
+        `
+            UPDATE users
+            SET ${setClause.join(', ')}
+            WHERE id = $${fields.length + 1}
+            RETURNING id, name, email, role, status, created_at, updated_at;
+        `,
+        [...values, userId],
+    );
+
+    return result.rows[0];
+};
+
 export const userRepository = {
     createUser,
     findUserByEmail,
+    findUserById,
     getAllUser,
     getSingleUser,
+    updateUser,
 };
