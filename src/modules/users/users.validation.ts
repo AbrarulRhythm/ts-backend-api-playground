@@ -13,11 +13,10 @@ export const createUserValidationSchema = z.object({
     }),
 });
 
-export const updateUserSchama = z.object({
+export const updateUserSchema = z.object({
     body: z
         .object({
             name: z.string().trim().min(1).optional(),
-            // email: z.string().trim().toLowerCase().email().optional(),
             email: z.string().email().optional(),
             role: z.string().optional(),
             status: z.boolean().optional(),
@@ -27,4 +26,4 @@ export const updateUserSchama = z.object({
         }),
 });
 
-export type IUpdateUser = z.infer<typeof updateUserSchama>;
+export type IUpdateUser = z.infer<typeof updateUserSchema>['body'];

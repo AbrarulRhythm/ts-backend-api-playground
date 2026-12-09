@@ -73,7 +73,7 @@ const getSingleUser = async (req: Request, res: Response) => {
 const updateUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { id } = req.params;
-        const result = await usersService.updateUserFromDB(req.body, id as string);
+        const result = await usersService.updateUserFromDB(id as string, req.body);
 
         sendResponse(res, {
             statusCode: 200,

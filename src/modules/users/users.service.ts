@@ -33,7 +33,7 @@ const getSingleUserFromDB = async (id: string) => {
 };
 
 // ----- Update user -----
-const updateUserFromDB = async (payload: IUpdateUser, id: string) => {
+const updateUserFromDB = async (id: string, payload: IUpdateUser) => {
     const userId = Number(id);
 
     // Check existing user
@@ -42,9 +42,15 @@ const updateUserFromDB = async (payload: IUpdateUser, id: string) => {
         throw new AppError(404, 'User not found');
     }
 
+    // Check email duplicate
+    if (payload.email && payload.email !== existUser.email) {
+        const emailTaken = await userRepository.findUserByEmail(payload.email);
+        if (emailTaken) throw new AppError(409, 'Email already registered');
+    }
+
     // Check ownership
 
-    return await userRepository.updateUser(payload, userId);
+    return await userRepository.updateUser(userId, payload);
 };
 
 const userDeleteFromDB = async (id: string) => {

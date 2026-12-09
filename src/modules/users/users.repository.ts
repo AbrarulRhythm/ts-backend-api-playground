@@ -65,8 +65,11 @@ const getSingleUser = async (userId: number) => {
 };
 
 // ----- * Update User * -----
-const updateUser = async (data: IUpdateUser, userId: number) => {
-    const fields = Object.keys(data);
+const ALLOWED_FIELDS = ['name', 'email', 'role', 'status'] as const;
+
+const updateUser = async (userId: number, data: IUpdateUser) => {
+    const fields = Object.keys(data).filter((f) => (ALLOWED_FIELDS as readonly string[]).includes(f));
+    if (fields.length === 0) return null;
 
     const setClause = fields.map((field, index) => `${field} = $${index + 1}`);
     setClause.push(`updated_at = NOW()`);
