@@ -4,6 +4,8 @@ import bcrypt from 'bcryptjs';
 import { userRepository } from './users.repository';
 import AppError from '../../utils/AppError';
 import type { IUpdateUser } from './users.validation';
+import type { Role } from '../../types';
+import { checkOwnerOrAdmin } from '../../utils/checkOwnerOrAdmin';
 
 // ----- Create user -----
 const createUserIntoDB = async (payload: IUser) => {
@@ -25,9 +27,13 @@ const getAllUsersFromDB = async () => {
 };
 
 // ----- Get single user -----
-const getSingleUserFromDB = async (id: string) => {
-    const userId = Number(id);
-    const result = await userRepository.getSingleUser(userId);
+const getSingleUserFromDB = async (id: number, currentUser: { id: number; role: Role }) => {
+    checkOwnerOrAdmin(currentUser, id);
+
+    const result = await userRepository.getSingleUser(id);
+    if (!result) {
+        throw new AppError(401, 'User not found');
+    }
 
     return result;
 };

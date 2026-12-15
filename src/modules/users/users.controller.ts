@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import sendResponse from '../../utils/sendResponse';
 import { usersService } from './users.service';
+import AppError from '../../utils/AppError';
 
 // User Create
 const createUser = async (req: Request, res: Response, next: NextFunction) => {
@@ -42,16 +43,7 @@ const getAllUser = async (req: Request, res: Response) => {
 // Get single user
 const getSingleUser = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
-        const result = await usersService.getSingleUserFromDB(id as string);
-
-        if (!result) {
-            sendResponse(res, {
-                statusCode: 404,
-                success: false,
-                message: 'User not found!!',
-            });
-        }
+        const result = await usersService.getSingleUserFromDB(Number(req.params.id), req.user!);
 
         sendResponse(res, {
             statusCode: 200,
@@ -86,6 +78,7 @@ const updateUser = async (req: Request, res: Response, next: NextFunction) => {
     }
 };
 
+// Delete User
 const userDelete = async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
