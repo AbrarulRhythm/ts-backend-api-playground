@@ -18,7 +18,7 @@ const findUserByEmail = async (email: string) => {
 const findUserById = async (userId: number) => {
     const result = await pool.query(
         `
-            SELECT name, email, role, status FROM users WHERE id = $1;
+            SELECT id, name, email, role, status FROM users WHERE id = $1;
         `,
         [userId],
     );
