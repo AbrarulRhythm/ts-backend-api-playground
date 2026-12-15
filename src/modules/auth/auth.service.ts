@@ -1,5 +1,4 @@
 import bcrypt from 'bcryptjs';
-import { pool } from '../../db';
 import type { IAuth } from './auth.interface';
 import jwt, { type SignOptions } from 'jsonwebtoken';
 import config from '../../config';
