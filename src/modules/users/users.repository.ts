@@ -89,6 +89,16 @@ const updateUser = async (userId: number, data: IUpdateUser) => {
     return result.rows[0];
 };
 
+// ----- * Delete User * -----
+const deleteUser = async (userId: number) => {
+    await pool.query(
+        `
+            DELETE FROM users WHERE id = $1 
+        `,
+        [userId],
+    );
+};
+
 export const userRepository = {
     createUser,
     findUserByEmail,
@@ -96,4 +106,5 @@ export const userRepository = {
     getAllUser,
     getSingleUser,
     updateUser,
+    deleteUser,
 };

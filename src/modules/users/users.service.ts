@@ -64,15 +64,18 @@ const updateUserFromDB = async (userId: number, payload: IUpdateUser, currentUse
     return await userRepository.updateUser(userId, payload);
 };
 
-const userDeleteFromDB = async (id: string) => {
-    const result = await pool.query(
-        `
-            DELETE FROM users WHERE id = $1 
-        `,
-        [id],
-    );
+// ----- Delete User -----
+const userDeleteFromDB = async (userId: number, currentUser: { id: number; role: Role }) => {
+    // 1. Check owner or admin
+    checkOwnerOrAdmin(currentUser, userId);
 
-    return result;
+    // 2. Check exist user
+    const existUser = await userRepository.findUserById(userId);
+    if (!existUser) {
+        throw new AppError(404, 'User not found');
+    }
+
+    return await userRepository.deleteUser(userId);
 };
 
 export const usersService = {

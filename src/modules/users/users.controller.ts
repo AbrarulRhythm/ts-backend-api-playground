@@ -11,7 +11,7 @@ const createUser = async (req: Request, res: Response, next: NextFunction) => {
         sendResponse(res, {
             statusCode: 201,
             success: true,
-            message: 'User created successfully!!',
+            message: 'User created successfully',
             data: result,
         });
     } catch (error: any) {
@@ -20,44 +20,34 @@ const createUser = async (req: Request, res: Response, next: NextFunction) => {
 };
 
 // Get all user
-const getAllUser = async (req: Request, res: Response) => {
+const getAllUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const result = await usersService.getAllUsersFromDB();
 
         sendResponse(res, {
             statusCode: 200,
             success: true,
-            message: 'User retrived successfully!!',
+            message: 'User retrived successfully',
             data: result,
         });
-    } catch (error: any) {
-        sendResponse(res, {
-            statusCode: 500,
-            success: false,
-            message: error?.message,
-            error: error,
-        });
+    } catch (error) {
+        next(error);
     }
 };
 
 // Get single user
-const getSingleUser = async (req: Request, res: Response) => {
+const getSingleUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const result = await usersService.getSingleUserFromDB(Number(req.params.id), req.user!);
 
         sendResponse(res, {
             statusCode: 200,
             success: true,
-            message: 'User retrived successfully!!',
+            message: 'User retrived successfully',
             data: result,
         });
     } catch (error: any) {
-        sendResponse(res, {
-            statusCode: 500,
-            success: false,
-            message: error?.message,
-            error: error,
-        });
+        next(error);
     }
 };
 
@@ -72,38 +62,23 @@ const updateUser = async (req: Request, res: Response, next: NextFunction) => {
             message: 'User updated successfully',
             data: result,
         });
-    } catch (error: any) {
+    } catch (error) {
         next(error);
     }
 };
 
 // Delete User
-const userDelete = async (req: Request, res: Response) => {
+const userDelete = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { id } = req.params;
-        const result = await usersService.userDeleteFromDB(id as string);
-
-        if (result.rowCount === 0) {
-            sendResponse(res, {
-                statusCode: 404,
-                success: false,
-                message: 'User not found!!',
-            });
-        }
+        await usersService.userDeleteFromDB(Number(req.params.id), req.user!);
 
         sendResponse(res, {
             statusCode: 200,
             success: true,
-            message: 'User deleted successfully!!',
-            data: result.rows[0],
+            message: 'User deleted successfully',
         });
-    } catch (error: any) {
-        sendResponse(res, {
-            statusCode: 500,
-            success: false,
-            message: error?.message,
-            error: error,
-        });
+    } catch (error) {
+        next(error);
     }
 };
 

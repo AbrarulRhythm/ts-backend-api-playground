@@ -10,6 +10,6 @@ router.post('/', validateRequest(createUserValidationSchema), usersController.cr
 router.get('/', auth('admin'), usersController.getAllUser);
 router.get('/:id', auth(), usersController.getSingleUser);
 router.patch('/:id', auth(), validateRequest(updateUserSchema), usersController.updateUser);
-router.delete('/:id', auth('admin'), usersController.userDelete);
+router.delete('/:id', auth(), usersController.userDelete);
 
 export const userRoute = router;
