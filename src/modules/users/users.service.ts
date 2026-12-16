@@ -28,6 +28,7 @@ const getAllUsersFromDB = async () => {
 
 // ----- Get single user -----
 const getSingleUserFromDB = async (id: number, currentUser: { id: number; role: Role }) => {
+    // Check owner of admin
     checkOwnerOrAdmin(currentUser, id);
 
     const result = await userRepository.getSingleUser(id);
@@ -39,22 +40,26 @@ const getSingleUserFromDB = async (id: number, currentUser: { id: number; role: 
 };
 
 // ----- Update user -----
-const updateUserFromDB = async (id: string, payload: IUpdateUser) => {
-    const userId = Number(id);
+const updateUserFromDB = async (userId: number, payload: IUpdateUser, currentUser: { id: number; role: Role }) => {
+    // 1. Check owner or admin
+    checkOwnerOrAdmin(currentUser, userId);
 
-    // Check existing user
+    // 2. A regular user cannot change their own role/status
+    if (currentUser.role !== 'admin' && (payload.role !== undefined || payload.status !== undefined)) {
+        throw new AppError(403, 'Only admin can change role or status');
+    }
+
+    // 3. Check existing user
     const existUser = await userRepository.findUserById(userId);
     if (!existUser) {
         throw new AppError(404, 'User not found');
     }
 
-    // Check email duplicate
+    // 4. Check email duplicate
     if (payload.email && payload.email !== existUser.email) {
         const emailTaken = await userRepository.findUserByEmail(payload.email);
         if (emailTaken) throw new AppError(409, 'Email already registered');
     }
-
-    // Check ownership
 
     return await userRepository.updateUser(userId, payload);
 };

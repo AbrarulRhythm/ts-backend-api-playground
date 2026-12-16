@@ -9,7 +9,7 @@ const router = Router();
 router.post('/', validateRequest(createUserValidationSchema), usersController.createUser);
 router.get('/', auth('admin'), usersController.getAllUser);
 router.get('/:id', auth(), usersController.getSingleUser);
-router.patch('/:id', auth('admin'), validateRequest(updateUserSchema), usersController.updateUser);
+router.patch('/:id', auth(), validateRequest(updateUserSchema), usersController.updateUser);
 router.delete('/:id', auth('admin'), usersController.userDelete);
 
 export const userRoute = router;
